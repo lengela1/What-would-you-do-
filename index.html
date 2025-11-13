@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>What would you do? – Dreamland</title>
+  <style>
+    :root{
+      --bg1:#0e0b2b; /* deep night */
+      --bg2:#2e1f6b; /* indigo */
+      --bg3:#8a5cff; /* dreamy purple */
+      --card:#ffffffee;
+      --ink:#261e56;
+      --accent:#7ad9ff;
+      --accent2:#ffd480;
+      --muted:#5f5a8f;
+      --shadow: 0 20px 40px rgba(0,0,0,.25);
+      --radius: 22px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:#fff;
+      background: radial-gradient(1200px 700px at 20% -10%, var(--bg3) 0%, transparent 40%),
+                  radial-gradient(1000px 600px at 120% 10%, #ff9bd7 0%, transparent 45%),
+                  linear-gradient(160deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    /* floating stars */
+    .stars{position:fixed; inset:0; pointer-events:none; z-index:0}
+    .stars i{
+      position:absolute; width:3px; height:3px; background: #fff; border-radius:50%;
+      opacity:.7; filter:drop-shadow(0 0 6px #fff)
+    }
+    @keyframes drift{
+      from{transform:translateY(10px) rotate(0)}
+      to{transform:translateY(-10px) rotate(0)}
+    }
+
+    .wrap{min-height:100%; display:grid; place-items:center; padding:24px}
+
+    .card{
+      position:relative; z-index:1; width:min(880px, 92vw);
+      background:var(--card); color:var(--ink);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 26px 22px;
+      backdrop-filter: blur(4px);
+    }
+
+    .title{
+      display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    }
+    .title h1{font-size: clamp(24px, 4vw, 36px); margin:0; letter-spacing:.3px}
+    .chip{font-size:12px; color:#2b235a; background:linear-gradient(135deg, #d9ecff, #fff2d8);
+      padding:.35rem .6rem; border-radius:999px; border:1px solid rgba(0,0,0,.08)}
+
+    .screen{display:none}
+    .screen.active{display:block}
+
+    .cta-row{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px }
+
+    button{
+      appearance:none; border:0; cursor:pointer; border-radius:14px;
+      padding:12px 16px; font-weight:600; font-size:15px; letter-spacing:.2px;
+      color:#1d1546; background:linear-gradient(180deg, #ffffff, #f3f6ff);
+      box-shadow:0 10px 20px rgba(22,13,80,.12), inset 0 1px 0 rgba(255,255,255,.8);
+      transition: transform .03s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    button:hover{box-shadow:0 12px 26px rgba(22,13,80,.18), inset 0 1px 0 rgba(255,255,255,.95)}
+    button:active{transform:translateY(1px)}
+    .primary{background:linear-gradient(180deg, #bfe9ff, #a8e1ff); color:#08233a}
+    .ghost{background:transparent; color:#3a2f7b; border:1px dashed #bcb6ea}
+
+    .question{
+      font-size: clamp(20px, 3.2vw, 28px);
+      line-height:1.25; margin:18px 0 8px; font-weight:700;
+    }
+    .muted{color:var(--muted)}
+
+    .ideas{margin-top:8px; padding-left:18px}
+    .ideas li{margin:6px 0}
+
+    .toolbar{
+      display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; align-items:center
+    }
+
+    .ribbon{
+      margin-top:14px; background:linear-gradient(90deg, #ffe9b3, #ffd6f1);
+      border:1px solid rgba(0,0,0,.06); padding:10px 12px; border-radius:12px; font-size:14px
+    }
+
+    .footer{
+      display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:16px
+    }
+
+    .pill{font-size:12px; opacity:.8}
+
+    .toast{ position:fixed; left:50%; top:24px; transform:translateX(-50%);
+      background:#fff; color:#291f63; border-radius:16px; padding:12px 16px; box-shadow:var(--shadow);
+      display:none; z-index:5; font-weight:700 }
+    .toast.show{display:block; animation: pop .5s ease}
+    @keyframes pop{0%{transform:translateX(-50%) translateY(-8px); opacity:0}100%{transform:translateX(-50%) translateY(0); opacity:1}}
+
+    /* subtle footer credits */
+    .credits{color:#c9c5ff; font-size:12px; text-align:center; margin-top:14px}
+
+  </style>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <div class="card" role="region" aria-live="polite">
+      <div class="title">
+        <h1>What would you do? <span class="muted">— Dreamland Edition</span></h1>
+        <span class="chip">Speaking warm‑up for 11–13 y/o</span>
+      </div>
+
+      <!-- Home / intro screen -->
+      <section id="home" class="screen active">
+        <p class="muted">Tap <strong>Draw a question</strong> to get a random prompt. You can <em>Pass</em> to draw a new one. If you need it, hit <strong>Give me ideas</strong> to see three starter hints. When you finish answering, press <strong>I'm done!</strong> for a silly compliment ✨</p>
+        <div class="cta-row">
+          <button id="drawBtn" class="primary">🎲 Draw a question</button>
+          <button id="ideasBtnHome" class="ghost" disabled>💡 Give me ideas</button>
+          <button id="passBtnHome" class="ghost" disabled>⏭️ Pass</button>
+        </div>
+        <div class="ribbon"><strong>Teacher tip:</strong> set a 30–60s timer per answer; after “I’m done!”, students can invite a classmate or press Pass for a fresh prompt.</div>
+      </section>
+
+      <!-- Play screen -->
+      <section id="play" class="screen" aria-labelledby="qLabel">
+        <div id="qLabel" class="question">…</div>
+        <ol id="ideas" class="ideas muted"></ol>
+
+        <div class="toolbar">
+          <button id="ideasBtn">💡 Give me ideas</button>
+          <button id="passBtn">⏭️ Pass</button>
+          <button id="doneBtn">✅ I’m done!</button>
+          <button id="homeBtn" class="ghost">🏠 Back to start</button>
+        </div>
+
+        <div id="status" class="pill muted"></div>
+      </section>
+
+      <div class="credits">All prompts and UI text are in English for classroom use. No internet needed.</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="assertive">You did it!</div>
+
+  <script>
+    // --- content: questions and idea hints ---
+    const QUESTIONS = [
+      "What would you do if your pencil started talking in class?",
+      "What would you do if you woke up invisible for a day?",
+      "What would you do if your homework could walk away?",
+      "What would you do if a cat became your English teacher?",
+      "What would you do if you could pause time for 10 minutes?",
+      "What would you do if your shoes suddenly started dancing?",
+      "What would you do if you found a door to a chocolate world?",
+      "What would you do if your phone only spoke pirate language?",
+      "What would you do if you could fly but only one meter high?",
+      "What would you do if a penguin rang your doorbell?",
+      "What would you do if you could swap places with your best friend for a day?",
+      "What would you do if the school bell played rock music?",
+      "What would you do if pizza rained from the sky?",
+      "What would you do if your backpack was a tiny black hole?",
+      "What would you do if you could talk to animals for one hour?",
+      "What would you do if your hair changed color with your mood?",
+      "What would you do if your favourite game came to real life?",
+      "What would you do if you won a robot that follows every command?",
+      "What would you do if you could be a giant for 15 minutes?",
+      "What would you do if your desk suddenly started to float?",
+      "What would you do if you had to teach your teacher a dance?",
+      "What would you do if you could only speak in rhymes today?",
+      "What would you do if your shadow ran away from you?",
+      "What would you do if every door needed a joke to open?",
+      "What would you do if you could rewind only one sentence you said?",
+      "What would you do if you were the principal for one day?",
+      "What would you do if your lunchbox teleported to Paris?",
+      "What would you do if your notebook drew pictures by itself?",
+      "What would you do if you could live inside a video game for a day?",
+      "What would you do if you had a magic button: skip homework or double fun—only once?",
+      "What would you do if your pet could text you?",
+      "What would you do if the floor turned into a trampoline?",
+      "What would you do if you could hear everyone’s thoughts for 5 minutes?",
+      "What would you do if your socks were secretly superheroes?",
+      "What would you do if you could turn any object into slime?",
+      "What would you do if a tiny dragon moved into your pocket?",
+      "What would you do if you could speak every language for one day?",
+      "What would you do if you switched lives with a YouTuber?",
+      "What would you do if you found a pause button for your dreams?",
+      "What would you do if your mirror showed your future for 30 seconds?",
+      "What would you do if you could time‑travel to yesterday after school?",
+      "What would you do if your bicycle wanted a name and a birthday party?",
+      "What would you do if your classroom turned into a spaceship?",
+      "What would you do if your favourite snack suddenly tasted like broccoli?",
+      "What would you do if your backpack had secret tunnels inside?",
+      "What would you do if you could trade one chore for one superpower?",
+      "What would you do if a genie gave you one very tiny wish?",
+      "What would you do if your alarm clock started telling jokes at 3 a.m.?",
+      "What would you do if you could control the weather for one recess?"
+    ];
+
+    // Three idea starters per question (index‑matched)
+    const IDEAS = [
+      ["Ask it for answers or gossip?","Keep it secret or show the class?","What would the teacher say?"],
+      ["Where would you go first?","How would you avoid chaos?","Would you tell a friend?"],
+      ["Chase it or make a deal?","Where would it go?","How to explain to teacher?"],
+      ["What homework would a cat give?","Would you teach it tricks?","Class rules with a cat?"],
+      ["Pause to help or to prank?","What problem would you fix?","Any rules for pausing?"],
+      ["Join the dance or stop them?","Music choice?","Embarrassing moment?"],
+      ["Eat or explore?","Who would you invite?","Chocolate dangers?"],
+      ["Learn pirate words?","Translate for friends?","Speak to adults?"],
+      ["How would you travel?","Any funny limits?","Where is one meter useful?"],
+      ["Offer ice?","Take it to school?","What would it say?"],
+      ["What would change?","Fun or problems?","What would your friend do?"],
+      ["New school anthem?","Dance in corridors?","Too loud?"],
+      ["Umbrella or pizza party?","Best topping?","Who cleans up?"],
+      ["What would it eat?","Lost items inside?","Rules for the black hole?"],
+      ["Which animal first?","What would you ask?","Would you keep the secret?"],
+      ["What colors for moods?","Hide or show feelings?","Funny hair day?"],
+      ["Safe or chaotic?","Who is the hero?","Game rules in real life?"],
+      ["First command?","Good robot jobs?","Robot mistakes?"],
+      ["Friendly giant or scary?","Where would you go?","Any problems?"],
+      ["Ride it?","Stop it?","Teacher’s reaction?"],
+      ["Which dance?","Teacher’s score?","Whole class joins?"],
+      ["Make a song?","Hard words to rhyme?","Talk to adults?"],
+      ["Where did it go?","How to catch it?","Do you miss it?"],
+      ["Best joke to open doors?","Serious places?","What if you forget a joke?"],
+      ["Which sentence to fix?","Why change it?","What happens next?"],
+      ["New school rule?","Lunch plan?","Student party?"],
+      ["Eat in Paris?","How to get it back?","French lunch surprise?"],
+      ["What did it draw?","Ask it to help?","Art show?"],
+      ["Which game world?","Power‑ups?","How to exit?"],
+      ["Which button?","When would you press it?","Any regrets?"],
+      ["What would it text?","Emoji or words?","Funny autocorrect?"],
+      ["Jump class to class?","Things that bounce?","Any accidents?"],
+      ["Nice or noisy thoughts?","Who to listen to?","How to turn it off?"],
+      ["Sock names?","Their mission?","Costumes?"],
+      ["What object first?","School chaos?","Cleanup plan?"],
+      ["What’s its name?","What does it eat?","Pocket fire safety?"],
+      ["Which language first?","Who would you talk to?","Travel without moving?"],
+      ["Which YouTuber?","Best and worst parts?","Video idea?"],
+      ["Save a dream?","Replay a funny one?","Share with friends?"],
+      ["What do you see?","Good or bad future?","Would you change anything?"],
+      ["Fix a mistake?","Relive a moment?","Warning to yourself?"],
+      ["Birthday theme?","Guest list?","Gift for a bike?"],
+      ["Where would you fly?","Captain or crew?","Alien homework?"],
+      ["How to fix taste?","Swap snacks?","Prank or panic?"],
+      ["Where do tunnels go?","Secret storage?","Map it?"],
+      ["Which chore to trade?","Which superpower?","Fair or tricky?"],
+      ["Tiny wish idea?","Funny consequences?","Use now or later?"],
+      ["Best joke at night?","How to stop it?","Who finds it funny?"],
+      ["Sun for PE or snow?","Rules for weather?","Unexpected problems?"],
+    ];
+
+    const COMPLIMENTS = [
+      "Legend level unlocked! 🌟",
+      "Your brain just did a backflip. 🤸‍♂️",
+      "Certified Idea Chef! 👩‍🍳🧠",
+      "Mic dropped… gently. 🎤",
+      "Gold star collector! ⭐",
+      "That answer deserves a parade. 🎉",
+      "You’re a walking plot twist. 🔮",
+      "Big brain energy detected. ⚡",
+      "Dreamland champion! 🏆",
+      "Teacher’s secret favorite… shhh. 🤫"
+    ];
+
+    // --- state ---
+    let remaining = [...Array(QUESTIONS.length).keys()];
+    let currentIndex = null;
+    const used = new Set();
+
+    // --- elements ---
+    const elHome = document.getElementById('home');
+    const elPlay = document.getElementById('play');
+    const qLabel = document.getElementById('qLabel');
+    const ideasList = document.getElementById('ideas');
+    const status = document.getElementById('status');
+    const toast = document.getElementById('toast');
+
+    const drawBtn = document.getElementById('drawBtn');
+    const ideasBtnHome = document.getElementById('ideasBtnHome');
+    const passBtnHome = document.getElementById('passBtnHome');
+
+    const ideasBtn = document.getElementById('ideasBtn');
+    const passBtn = document.getElementById('passBtn');
+    const doneBtn = document.getElementById('doneBtn');
+    const homeBtn = document.getElementById('homeBtn');
+
+    // --- helpers ---
+    const rand = (n) => Math.floor(Math.random()*n);
+
+    function drawRandom(){
+      if(remaining.length === 0){
+        // reset when exhausted
+        remaining = [...Array(QUESTIONS.length).keys()].filter(i => !used.has(i));
+        if(remaining.length === 0){ used.clear(); remaining = [...Array(QUESTIONS.length).keys()]; }
+      }
+      const pickAt = rand(remaining.length);
+      const idx = remaining.splice(pickAt,1)[0];
+      used.add(idx);
+      currentIndex = idx;
+      showQuestion(idx);
+    }
+
+    function showQuestion(idx){
+      qLabel.textContent = QUESTIONS[idx];
+      ideasList.innerHTML = '';
+      status.textContent = `Question ${idx+1} of ${QUESTIONS.length}`;
+      // move to play screen
+      elHome.classList.remove('active');
+      elPlay.classList.add('active');
+    }
+
+    function showIdeas(){
+      if(currentIndex == null) return;
+      ideasList.innerHTML = '';
+      IDEAS[currentIndex].forEach(t => {
+        const li = document.createElement('li');
+        li.textContent = t;
+        ideasList.appendChild(li);
+      });
+      ideasList.classList.remove('muted');
+    }
+
+    function pass(){ drawRandom(); }
+
+    function home(){
+      elPlay.classList.remove('active');
+      elHome.classList.add('active');
+      ideasBtnHome.disabled = true; passBtnHome.disabled = true;
+    }
+
+    function done(){
+      // compliment toast
+      toast.textContent = COMPLIMENTS[rand(COMPLIMENTS.length)];
+      toast.classList.add('show');
+      setTimeout(()=> toast.classList.remove('show'), 1800);
+      // allow immediate draw again
+    }
+
+    // --- wire up ---
+    drawBtn.addEventListener('click', ()=>{ drawRandom(); });
+    ideasBtn.addEventListener('click', showIdeas);
+    passBtn.addEventListener('click', pass);
+    doneBtn.addEventListener('click', done);
+    homeBtn.addEventListener('click', home);
+
+    // enable/disable buttons on home appropriately
+    [ideasBtnHome, passBtnHome].forEach(b => b.addEventListener('click', ()=>{}));
+
+    // --- dreamy stars field ---
+    const starHost = document.querySelector('.stars');
+    function spawnStars(){
+      const count = 80;
+      for(let i=0;i<count;i++){
+        const s = document.createElement('i');
+        const x = Math.random()*100; // vw
+        const y = Math.random()*100; // vh
+        const scale = 0.6 + Math.random()*1.4;
+        s.style.left = x + 'vw';
+        s.style.top = y + 'vh';
+        s.style.transform = `scale(${scale})`;
+        s.style.animation = `drift ${3+Math.random()*4}s ease-in-out ${Math.random()}s infinite alternate`;
+        starHost.appendChild(s);
+      }
+    }
+    spawnStars();
+
+    // Accessibility: keyboard shortcuts
+    // d = draw/pass, i = ideas, h = home, enter = done
+    window.addEventListener('keydown', (e)=>{
+      if(e.key.toLowerCase()==='d'){ (elPlay.classList.contains('active')? pass(): drawRandom()); }
+      if(e.key.toLowerCase()==='i' && elPlay.classList.contains('active')){ showIdeas(); }
+      if(e.key.toLowerCase()==='h'){ home(); }
+      if(e.key==='Enter' && elPlay.classList.contains('active')){ done(); }
+    });
+  </script>
+</body>
+</html>
